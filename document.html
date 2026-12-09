@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C++ Online Compiler Documentation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body class="doc">
+<header class="top">
+  <h1>C++ Online Compiler</h1>
+  <nav><a href="index.html">Compiler</a><a href="documentation.html" aria-current="page">Documentation</a></nav>
+  <a class="btn" href="index.html">Open the compiler</a>
+</header>
+<main>
+<h2>How it works</h2>
+<p>Your C++ is translated to JavaScript in the browser and run in a background worker. Nothing is uploaded or saved. Unlike the C compiler, objects here are real JavaScript objects (not bytes in a memory block), so classes, inheritance, virtual functions, destructors and templates work, but raw memory tricks do not.</p>
+<ul>
+<li><b>Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the program. <b>Stop</b> cancels it.</li>
+<li><code>cin</code>, <code>getline</code> and <code>getchar</code> show an input line in the console. Type and press <kbd>Enter</kbd> or <b>Send</b>. <b>End input</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) ends input for <code>while (cin &gt;&gt; x)</code> loops.</li>
+<li>After each line you send, the program restarts and earlier answers are replayed.</li>
+<li>Output is limited to 400 KB per run.</li>
+</ul>
+
+<h2>OOP features that work</h2>
+<table>
+<tr><th>Feature</th><th>Notes</th></tr>
+<tr><td>Classes and structs</td><td>Fields, methods, <code>this</code>, <code>static</code> members and methods, <code>const</code> methods, default arguments, in-class initializers, out-of-class definitions (<code>int A::f() {}</code>).</td></tr>
+<tr><td>Constructors</td><td>Initializer lists, delegating constructors, copy constructors, <code>= default</code>, <code>= delete</code>, implicit default and copy constructors.</td></tr>
+<tr><td>Destructors (RAII)</td><td>Run at scope exit in reverse order, on <code>delete</code>, when exceptions unwind, and for globals at program end.</td></tr>
+<tr><td>Inheritance</td><td>Single and multiple, <code>virtual</code>, <code>override</code>, pure virtual (abstract classes), virtual destructors, <code>Base::method()</code> calls, <code>dynamic_cast</code>.</td></tr>
+<tr><td>Operator overloading</td><td><code>+ - * / == != &lt; &gt; [] () ++ -- += &lt;&lt; &gt;&gt; = !</code> as members or friend/free functions, conversion operators.</td></tr>
+<tr><td>Templates</td><td>Function templates (types deduced from arguments), class templates, default and non-type parameters.</td></tr>
+<tr><td>Other language features</td><td>References, pointers, <code>new</code>/<code>delete</code>/<code>delete[]</code>, <code>auto</code>, range-based <code>for</code>, structured bindings, lambdas (<code>[=]</code>, <code>[&amp;]</code>), <code>std::function</code>, enums and <code>enum class</code>, namespaces, <code>typedef</code>/<code>using</code>, exceptions (<code>try</code>/<code>catch</code>/<code>throw</code>), <code>#define</code>.</td></tr>
+</table>
+
+<h2>Library: present</h2>
+<table>
+<tr><th>Header</th><th>Available</th></tr>
+<tr><td>iostream, iomanip, sstream</td><td><code>cout cin cerr endl</code>, <code>getline</code>, <code>setw setprecision setfill fixed scientific left right boolalpha hex dec</code>, <code>stringstream</code>, <code>istringstream</code>, <code>ostringstream</code>.</td></tr>
+<tr><td>string</td><td><code>length size empty substr find rfind find_first_of append push_back pop_back insert erase replace compare at front back c_str clear</code>, <code>+</code> <code>+=</code> comparisons, <code>stoi stod stol to_string</code>, <code>string::npos</code>. C-style <code>char</code> arrays behave like strings (<code>strlen strcpy strcat strcmp</code>).</td></tr>
+<tr><td>vector, list, deque, array</td><td><code>push_back emplace_back pop_back push_front pop_front front back at size empty clear resize insert erase begin end assign swap</code>, indexing, iterators. list and deque are array-backed.</td></tr>
+<tr><td>map, set, unordered_map, unordered_set</td><td><code>[] at insert emplace find count contains erase begin end lower_bound upper_bound size clear</code>. Always sorted, so iteration order of <code>unordered_*</code> differs from real C++.</td></tr>
+<tr><td>stack, queue, priority_queue, pair</td><td>Standard operations; <code>greater&lt;T&gt;</code> for min-heaps; <code>make_pair</code>.</td></tr>
+<tr><td>memory</td><td><code>unique_ptr shared_ptr make_unique make_shared get reset release use_count</code>, <code>std::move</code>.</td></tr>
+<tr><td>algorithm, numeric</td><td><code>sort reverse find find_if count count_if accumulate min_element max_element fill iota binary_search lower_bound upper_bound unique remove remove_if for_each transform any_of all_of none_of copy next_permutation min max swap gcd lcm distance</code>.</td></tr>
+<tr><td>cmath, cstdlib, cctype, cstdio</td><td><code>sqrt pow sin cos tan log exp floor ceil round fabs abs fmod hypot</code>, <code>rand srand exit abs atoi atof</code>, <code>isalpha isdigit isalnum isspace toupper tolower</code>, <code>printf puts putchar</code>, constants <code>M_PI INT_MAX INT_MIN LLONG_MAX DBL_MAX RAND_MAX</code>, <code>numeric_limits&lt;T&gt;::max()</code>.</td></tr>
+<tr><td>exceptions</td><td><code>exception runtime_error logic_error invalid_argument out_of_range length_error domain_error range_error overflow_error underflow_error bad_alloc</code>, and your own classes derived from them. Uncaught exceptions print the <code>terminate called...</code> message.</td></tr>
+</table>
+
+<h2>Known gaps</h2>
+<ul>
+<li><b>Not supported:</b> files (<code>fstream</code>), threads, <code>chrono</code>, <code>&lt;random&gt;</code> (use <code>rand()</code>), <code>tuple</code>, <code>optional</code>, <code>variant</code>, <code>weak_ptr</code>, <code>multimap</code>/<code>multiset</code> duplicates, <code>sprintf</code>/<code>snprintf</code>, member templates, template specialization, variadic templates, <code>goto</code>, bit-fields, <code>constexpr if</code>, generic lambdas outside algorithm calls, access checks (<code>private</code> is not enforced).</li>
+<li><b>Integers:</b> <code>long long</code> is stored as a JavaScript number, so values above 2<sup>53</sup> lose precision. <code>int</code> overflow wraps like real C++.</li>
+<li><b>Pointers:</b> pointer arithmetic works on arrays of numbers, strings and similar values, but not on arrays of objects. Pointer values print as fake addresses.</li>
+<li><b>Destructors of temporaries</b> and of objects stored inside containers are not run.</li>
+<li><b>Recursion depth</b> is limited by the browser (about 5,000 to 10,000 calls).</li>
+<li>Opening the page from a file (double-click) disables the background worker: 20 second limit and no Stop button. Serve the folder with <code>python3 -m http.server</code> instead.</li>
+</ul>
+
+<h2>Files</h2>
+<table>
+<tr><th>File</th><th>Job</th></tr>
+<tr><td>index.html</td><td>Compiler page. Loads <code>style.css</code>, then <code>cc.js</code> and <code>app.js</code> at the end of the body.</td></tr>
+<tr><td>documentation.html, style.css</td><td>This page and shared styles.</td></tr>
+<tr><td>app.js</td><td>Editor, colors, console, input, downloads.</td></tr>
+<tr><td>worker.js</td><td>Runs the program in the background (loads <code>cc.js</code>).</td></tr>
+<tr><td>cc.js</td><td>The compiler and runtime, built from <code>src/*.js</code> by <code>sh build.sh</code>.</td></tr>
+</table>
+</main>
+</body></html>
