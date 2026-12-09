@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>C++ Online Compiler Documentation</title>
@@ -10,59 +11,648 @@
   <a class="btn" href="index.html">Open the compiler</a>
 </header>
 <main>
-<h2>How it works</h2>
-<p>Your C++ is translated to JavaScript in the browser and run in a background worker. Nothing is uploaded or saved. Unlike the C compiler, objects here are real JavaScript objects (not bytes in a memory block), so classes, inheritance, virtual functions, destructors and templates work, but raw memory tricks do not.</p>
-<ul>
-<li><b>Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the program. <b>Stop</b> cancels it.</li>
-<li><code>cin</code>, <code>getline</code> and <code>getchar</code> show an input line in the console. Type and press <kbd>Enter</kbd> or <b>Send</b>. <b>End input</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) ends input for <code>while (cin &gt;&gt; x)</code> loops.</li>
-<li>After each line you send, the program restarts and earlier answers are replayed.</li>
-<li>Output is limited to 400 KB per run.</li>
+<h2 id="overview">How this works</h2>
+<p>This site translates C++ to JavaScript inside your browser, runs it in a background worker and prints the result in a console. Nothing is uploaded. Objects are real JavaScript objects, so classes, inheritance, virtual functions, templates, exceptions and destructors work, but it is a re-implementation and not <code>g++</code>: some library parts and language features are missing, and they are listed below.</p>
+<p>The page has a <a href="#tutorial">C++ tutorial</a> whose examples you can paste into the compiler, a <a href="#library">library reference</a> of what is and is not available, then <a href="#limits">limits</a>, <a href="#errors">errors</a> and <a href="#files">files</a>.</p>
+<ul class="toc">
+  <li><a href="#using">Using the page</a></li><li><a href="#tutorial">Tutorial</a></li><li><a href="#library">Library reference</a></li>
+  <li><a href="#unsupported">Not supported</a></li><li><a href="#limits">Limits</a></li><li><a href="#errors">Errors</a></li><li><a href="#files">Files</a></li>
 </ul>
 
-<h2>OOP features that work</h2>
-<table>
-<tr><th>Feature</th><th>Notes</th></tr>
-<tr><td>Classes and structs</td><td>Fields, methods, <code>this</code>, <code>static</code> members and methods, <code>const</code> methods, default arguments, in-class initializers, out-of-class definitions (<code>int A::f() {}</code>).</td></tr>
-<tr><td>Constructors</td><td>Initializer lists, delegating constructors, copy constructors, <code>= default</code>, <code>= delete</code>, implicit default and copy constructors.</td></tr>
-<tr><td>Destructors (RAII)</td><td>Run at scope exit in reverse order, on <code>delete</code>, when exceptions unwind, and for globals at program end.</td></tr>
-<tr><td>Inheritance</td><td>Single and multiple, <code>virtual</code>, <code>override</code>, pure virtual (abstract classes), virtual destructors, <code>Base::method()</code> calls, <code>dynamic_cast</code>.</td></tr>
-<tr><td>Operator overloading</td><td><code>+ - * / == != &lt; &gt; [] () ++ -- += &lt;&lt; &gt;&gt; = !</code> as members or friend/free functions, conversion operators.</td></tr>
-<tr><td>Templates</td><td>Function templates (types deduced from arguments), class templates, default and non-type parameters.</td></tr>
-<tr><td>Other language features</td><td>References, pointers, <code>new</code>/<code>delete</code>/<code>delete[]</code>, <code>auto</code>, range-based <code>for</code>, structured bindings, lambdas (<code>[=]</code>, <code>[&amp;]</code>), <code>std::function</code>, enums and <code>enum class</code>, namespaces, <code>typedef</code>/<code>using</code>, exceptions (<code>try</code>/<code>catch</code>/<code>throw</code>), <code>#define</code>.</td></tr>
-</table>
+<h2 id="using">Using the page</h2>
+<ul>
+<li>Choose an example or write code, then press <b>Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <b>Stop</b> cancels a program that never ends.</li>
+<li>When the program reads with <code>cin</code>, <code>getline</code> or <code>getchar</code>, an input line appears in the console. Type and press <kbd>Enter</kbd> or <b>Send</b>. <b>End input</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) ends the input for loops such as <code>while (cin &gt;&gt; x)</code>.</li>
+<li><b>Open .cpp</b>, <b>Download main.cpp</b> and <b>Download output</b> move code and results in and out. Your code is kept in the browser tab (session storage) and comes back if the tab reloads; it is cleared when the tab is closed.</li>
+</ul>
+<p class="note">A browser cannot pause a running program. After each line you send, the program restarts from the top and your earlier answers are replayed. Output is limited to 400 KB per run.</p>
 
-<h2>Library: present</h2>
+<h2 id="tutorial">C++ tutorial</h2>
+<p>Every example below was compiled with <code>g++ -std=c++17</code> and with this compiler, and the output shown is what both printed.</p>
+<h3 id="t-first">1. Your first program</h3>
+<p><code>#include</code> pulls in a library header (<code>iostream</code> gives <code>cout</code> and <code>cin</code>). <code>using namespace std;</code> lets you write <code>cout</code> instead of <code>std::cout</code>. <code>main</code> is where the program starts, and <code>return 0</code> means success. <code>endl</code> ends the line.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    cout &lt;&lt; "Hello, World!" &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Hello, World!
+</code></pre>
+<h3 id="t-types">2. Variables and types</h3>
+<p>A variable has a type. <code>auto</code> lets the compiler pick the type from the value. Dividing two <code>int</code> values drops the fraction; make one side a <code>double</code> to keep it.</p>
+<table>
+<tr><th>Type</th><th>Size</th><th>Holds</th></tr>
+<tr><td><code>int</code></td><td>4 bytes</td><td>whole numbers (wraps around on overflow, like real C++)</td></tr>
+<tr><td><code>long long</code></td><td>8 bytes</td><td>large whole numbers (see <a href="#limits">Limits</a>: precise only up to 2<sup>53</sup>)</td></tr>
+<tr><td><code>double</code>, <code>float</code></td><td>8 / 4 bytes</td><td>decimal numbers</td></tr>
+<tr><td><code>char</code></td><td>1 byte</td><td>one character or a small number</td></tr>
+<tr><td><code>bool</code></td><td>1 byte</td><td><code>true</code> or <code>false</code></td></tr>
+<tr><td><code>string</code></td><td>varies</td><td>text</td></tr>
+</table>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    int age = 21;
+    double pi = 3.14159;
+    char grade = 'A';
+    bool ok = true;
+    string name = "Ada";
+    auto twice = age * 2;          // type deduced: int
+    cout &lt;&lt; name &lt;&lt; " " &lt;&lt; age &lt;&lt; " " &lt;&lt; pi &lt;&lt; " " &lt;&lt; grade &lt;&lt; " " &lt;&lt; twice &lt;&lt; endl;
+    cout &lt;&lt; ok &lt;&lt; " " &lt;&lt; boolalpha &lt;&lt; ok &lt;&lt; endl;
+    cout &lt;&lt; 7 / 2 &lt;&lt; " " &lt;&lt; 7 % 3 &lt;&lt; " " &lt;&lt; 7 / 2.0 &lt;&lt; endl;   // integer vs real division
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Ada 21 3.14159 A 42
+1 true
+3 1 3.5
+</code></pre>
+<h3 id="t-input">3. Reading input</h3>
+<p><code>cin &gt;&gt;</code> reads words and numbers separated by spaces or lines. When the program needs input, the console shows an input line: type and press <kbd>Enter</kbd>. Use <code>getline(cin, line)</code> to read a whole line with spaces.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    string name;
+    int age;
+    cout &lt;&lt; "Name and age? ";
+    cin &gt;&gt; name &gt;&gt; age;
+    cout &lt;&lt; "Hello " &lt;&lt; name &lt;&lt; ", next year you are " &lt;&lt; age + 1 &lt;&lt; "." &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Input typed in the console:</p>
+<pre class="out"><code>Ada 21
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Name and age? Hello Ada, next year you are 22.
+</code></pre>
+<h3 id="t-flow">4. Decisions and loops</h3>
+<p><code>if</code>/<code>else</code>, <code>switch</code>, <code>for</code>, <code>while</code>, <code>do-while</code> and the <code>? :</code> operator work as in C. The range-based <code>for (x : container)</code> visits every element; write <code>const string&amp;</code> to avoid copying and <code>auto&amp;</code> to modify elements.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    for (int i = 1; i &lt;= 3; i++) cout &lt;&lt; i &lt;&lt; " ";
+    cout &lt;&lt; endl;
+
+    vector&lt;string&gt; names = {"Ann", "Bob", "Cy"};
+    for (const string&amp; n : names) cout &lt;&lt; n &lt;&lt; ";";     // range-based for
+    cout &lt;&lt; endl;
+
+    int x = 7;
+    cout &lt;&lt; (x % 2 == 0 ? "even" : "odd") &lt;&lt; endl;
+
+    switch (x) {
+        case 1: cout &lt;&lt; "one" &lt;&lt; endl; break;
+        case 7: cout &lt;&lt; "seven" &lt;&lt; endl; break;
+        default: cout &lt;&lt; "other" &lt;&lt; endl;
+    }
+    int n = 0;
+    while (n &lt; 3) n++;
+    do { n--; } while (n &gt; 0);
+    cout &lt;&lt; n &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>1 2 3 
+Ann;Bob;Cy;
+odd
+seven
+0
+</code></pre>
+<h3 id="t-func">5. Functions, references and overloading</h3>
+<p>Functions can share a name if their parameters differ (overloading) and can have default arguments. A parameter of type <code>int&amp;</code> is a reference: the function changes the caller's variable instead of a copy. <code>const</code> means "read only".</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int square(int x) { return x * x; }
+double square(double x) { return x * x; }                 // overload
+string greet(string who, string greeting = "Hello") {    // default argument
+    return greeting + ", " + who + "!";
+}
+void addOne(int&amp; v) { v++; }                              // reference: changes the caller's variable
+int sumAll(const int a[], int n) { int s = 0; for (int i = 0; i &lt; n; i++) s += a[i]; return s; }
+
+int main() {
+    int k = 5;
+    addOne(k);
+    int arr[] = {1, 2, 3, 4};
+    cout &lt;&lt; square(3) &lt;&lt; " " &lt;&lt; square(1.5) &lt;&lt; endl;
+    cout &lt;&lt; greet("Ada") &lt;&lt; " " &lt;&lt; greet("Bob", "Hi") &lt;&lt; endl;
+    cout &lt;&lt; k &lt;&lt; " " &lt;&lt; sumAll(arr, 4) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>9 2.25
+Hello, Ada! Hi, Bob!
+6 10
+</code></pre>
+<h3 id="t-string">6. Strings</h3>
+<p><code>string</code> is a real type: it grows, compares with <code>&lt;</code> and <code>==</code>, and joins with <code>+</code>. <code>find</code> returns <code>string::npos</code> when nothing matches.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    string s = "hello world";
+    cout &lt;&lt; s.length() &lt;&lt; " " &lt;&lt; s.substr(0, 5) &lt;&lt; " " &lt;&lt; s.find("world") &lt;&lt; endl;
+    s += "!";
+    s[0] = 'H';
+    s.insert(5, ",");
+    cout &lt;&lt; s &lt;&lt; endl;
+    if (s.find("xyz") == string::npos) cout &lt;&lt; "not found" &lt;&lt; endl;
+    string a = "apple", b = "banana";
+    cout &lt;&lt; (a &lt; b) &lt;&lt; " " &lt;&lt; (a + b) &lt;&lt; endl;
+    cout &lt;&lt; stoi("42") + 1 &lt;&lt; " " &lt;&lt; to_string(3.5) &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>11 hello 6
+Hello, world!
+not found
+1 applebanana
+43 3.500000
+</code></pre>
+<h3 id="t-vector">7. vector: the everyday array</h3>
+<p><code>vector&lt;T&gt;</code> is a resizable array. Prefer it over C arrays. A vector of vectors makes a table.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int main() {
+    vector&lt;int&gt; v = {5, 2, 9};
+    v.push_back(1);
+    sort(v.begin(), v.end());
+    for (int x : v) cout &lt;&lt; x &lt;&lt; " ";
+    cout &lt;&lt; endl;
+    cout &lt;&lt; v.size() &lt;&lt; " " &lt;&lt; v.front() &lt;&lt; " " &lt;&lt; v.back() &lt;&lt; endl;
+    v.erase(v.begin());                 // remove the first element
+    v.insert(v.begin() + 1, 100);
+    for (size_t i = 0; i &lt; v.size(); i++) cout &lt;&lt; v[i] &lt;&lt; " ";
+    cout &lt;&lt; endl;
+    vector&lt;vector&lt;int&gt;&gt; grid(2, vector&lt;int&gt;(3, 0));   // 2 x 3 table of zeros
+    grid[1][2] = 7;
+    cout &lt;&lt; grid[1][2] &lt;&lt; " " &lt;&lt; grid.size() &lt;&lt; "x" &lt;&lt; grid[0].size() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>1 2 5 9 
+4 1 9
+2 100 5 9 
+7 2x3
+</code></pre>
+<h3 id="t-class">8. Classes: your own types</h3>
+<p>A <code>class</code> bundles data with the functions that use it. <code>private</code> members are for the class itself; <code>public</code> ones are its interface. The constructor sets up an object, and its <em>initializer list</em> (after the <code>:</code>) sets fields directly. A <code>const</code> method promises not to change the object. A <code>static</code> member belongs to the class, not to one object.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Account {
+private:
+    string owner;
+    double balance;
+    static int count;                       // shared by all accounts
+public:
+    Account(string o, double b = 0) : owner(o), balance(b) { count++; }
+    void deposit(double amt) { balance += amt; }
+    bool withdraw(double amt) {
+        if (amt &gt; balance) return false;
+        balance -= amt;
+        return true;
+    }
+    double getBalance() const { return balance; }
+    string getOwner() const { return owner; }
+    static int getCount() { return count; }
+};
+int Account::count = 0;
+
+int main() {
+    Account a("Ada", 100);
+    Account b("Bob");
+    a.deposit(50);
+    cout &lt;&lt; a.getOwner() &lt;&lt; ": " &lt;&lt; a.getBalance() &lt;&lt; endl;
+    cout &lt;&lt; (b.withdraw(10) ? "ok" : "insufficient funds") &lt;&lt; endl;
+    cout &lt;&lt; Account::getCount() &lt;&lt; " accounts" &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Ada: 150
+insufficient funds
+2 accounts
+</code></pre>
+<p class="note">Access control is <b>not enforced</b> here: code that touches a <code>private</code> member still compiles and runs. Write programs as if it were enforced.</p>
+<h3 id="t-raii">9. Destructors and RAII</h3>
+<p>A destructor <code>~Name()</code> runs automatically when an object goes out of scope, when you <code>delete</code> it, and while an exception unwinds the stack. Use this to release resources: the pattern is called RAII. Objects are destroyed in the reverse order of their creation.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Guard {
+    string name;
+public:
+    Guard(string n) : name(n) { cout &lt;&lt; "open " &lt;&lt; name &lt;&lt; endl; }
+    ~Guard() { cout &lt;&lt; "close " &lt;&lt; name &lt;&lt; endl; }
+};
+
+int main() {
+    Guard a("A");
+    {
+        Guard b("B");
+        Guard c("C");
+        cout &lt;&lt; "inside block" &lt;&lt; endl;
+    }                                   // c then b are destroyed here
+    Guard* p = new Guard("heap");
+    delete p;                           // destructor runs on delete
+    cout &lt;&lt; "end of main" &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>open A
+open B
+open C
+inside block
+close C
+close B
+open heap
+close heap
+end of main
+close A
+</code></pre>
+<h3 id="t-inherit">10. Inheritance and virtual functions</h3>
+<p>A derived class (<code>class Rect : public Shape</code>) reuses a base class. A <code>virtual</code> function is chosen by the real type of the object, not the type of the pointer, which is how one list can hold different shapes. <code>= 0</code> makes a function pure virtual, so the class is abstract and cannot be created directly. Give a base class a <code>virtual</code> destructor. <code>override</code> asks the compiler to check you really replaced a base function. Multiple inheritance (<code>class C : public A, public B</code>) and <code>dynamic_cast</code> also work.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class Shape {
+public:
+    virtual double area() const = 0;                  // pure virtual: Shape is abstract
+    virtual string name() const { return "shape"; }
+    virtual ~Shape() {}
+};
+class Rect : public Shape {
+    double w, h;
+public:
+    Rect(double w, double h) : w(w), h(h) {}
+    double area() const override { return w * h; }
+    string name() const override { return "rect"; }
+};
+class Circle : public Shape {
+    double r;
+public:
+    Circle(double r) : r(r) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+
+int main() {
+    vector&lt;unique_ptr&lt;Shape&gt;&gt; shapes;
+    shapes.push_back(make_unique&lt;Rect&gt;(2, 3));
+    shapes.push_back(make_unique&lt;Circle&gt;(1));
+    for (auto&amp; s : shapes)                            // the right area() is chosen at run time
+        cout &lt;&lt; s-&gt;name() &lt;&lt; " " &lt;&lt; s-&gt;area() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>rect 6
+shape 3.14159
+</code></pre>
+<h3 id="t-ops">11. Operator overloading</h3>
+<p>You can give <code>+ - * / == != &lt; &gt; [] () ++ -- += &lt;&lt; &gt;&gt; = !</code> a meaning for your own types, either as a member function or as a free function. Overloading <code>&lt;&lt;</code> for <code>ostream&amp;</code> lets <code>cout</code> print your objects. An <code>operator&lt;</code> also lets <code>sort</code>, <code>set</code> and <code>map</code> order them.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+using namespace std;
+
+struct Vec2 {
+    double x, y;
+    Vec2(double x = 0, double y = 0) : x(x), y(y) {}
+    Vec2 operator+(const Vec2&amp; o) const { return Vec2(x + o.x, y + o.y); }
+    Vec2 operator*(double k) const { return Vec2(x * k, y * k); }
+    bool operator==(const Vec2&amp; o) const { return x == o.x &amp;&amp; y == o.y; }
+    double length2() const { return x * x + y * y; }
+};
+ostream&amp; operator&lt;&lt;(ostream&amp; os, const Vec2&amp; v) {
+    return os &lt;&lt; "(" &lt;&lt; v.x &lt;&lt; ", " &lt;&lt; v.y &lt;&lt; ")";
+}
+
+int main() {
+    Vec2 a(1, 2), b(3, 4);
+    Vec2 c = a + b * 2;
+    cout &lt;&lt; c &lt;&lt; " " &lt;&lt; (a == Vec2(1, 2)) &lt;&lt; " " &lt;&lt; c.length2() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>(7, 10) 1 149
+</code></pre>
+<h3 id="t-templ">12. Templates</h3>
+<p>A template is a recipe the compiler fills in with a type. Function templates deduce the type from the arguments; class templates need it spelled out (<code>Box&lt;int&gt;</code>). Default type parameters (<code>template&lt;typename T = int&gt;</code>) work. Non-type parameters, specialization and variadic templates are not supported (see below).</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+template &lt;typename T&gt;
+T biggest(T a, T b) { return a &gt; b ? a : b; }
+
+template &lt;typename T&gt;
+class Box {
+    T value;
+public:
+    Box(T v) : value(v) {}
+    T get() const { return value; }
+    void set(T v) { value = v; }
+};
+
+int main() {
+    cout &lt;&lt; biggest(3, 7) &lt;&lt; " " &lt;&lt; biggest(2.5, 1.5) &lt;&lt; " " &lt;&lt; biggest(string("a"), string("b")) &lt;&lt; endl;
+    Box&lt;int&gt; bi(10);
+    Box&lt;string&gt; bs("hi");
+    bi.set(bi.get() + 1);
+    cout &lt;&lt; bi.get() &lt;&lt; " " &lt;&lt; bs.get() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>7 2.5 b
+11 hi
+</code></pre>
+<h3 id="t-stl">13. Containers: map, set, stack, queue</h3>
+<p><code>map</code> stores key/value pairs sorted by key; <code>set</code> stores unique sorted values. <code>auto&amp; [k, v]</code> unpacks each pair. <code>stack</code>, <code>queue</code> and <code>priority_queue</code> are available (<code>greater&lt;int&gt;</code> makes a min-heap).</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;set&gt;
+#include &lt;stack&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    map&lt;string, int&gt; age;
+    age["Ada"] = 36;
+    age["Bob"] = 25;
+    age.insert({"Cy", 30});
+    for (auto&amp; [name, a] : age) cout &lt;&lt; name &lt;&lt; "=" &lt;&lt; a &lt;&lt; " ";    // sorted by key
+    cout &lt;&lt; endl;
+    cout &lt;&lt; age.count("Ada") &lt;&lt; " " &lt;&lt; age.count("Zed") &lt;&lt; " " &lt;&lt; age.size() &lt;&lt; endl;
+
+    set&lt;int&gt; s = {5, 1, 3, 1};
+    cout &lt;&lt; s.size() &lt;&lt; " " &lt;&lt; *s.begin() &lt;&lt; " " &lt;&lt; s.count(3) &lt;&lt; endl;
+
+    stack&lt;int&gt; st;  st.push(1); st.push(2);
+    cout &lt;&lt; st.top() &lt;&lt; " ";  st.pop();  cout &lt;&lt; st.top() &lt;&lt; endl;
+
+    queue&lt;int&gt; q;  q.push(1); q.push(2);
+    cout &lt;&lt; q.front() &lt;&lt; " " &lt;&lt; q.size() &lt;&lt; endl;
+
+    priority_queue&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt; pq;   // min-heap
+    pq.push(5); pq.push(1); pq.push(3);
+    cout &lt;&lt; pq.top() &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Ada=36 Bob=25 Cy=30 
+1 0 3
+3 1 1
+2 1
+1 2
+1
+</code></pre>
+<p class="note"><code>unordered_map</code> and <code>unordered_set</code> work but always iterate in sorted order, while real C++ uses an unspecified order. Do not rely on either.</p>
+<h3 id="t-algo">14. Algorithms and lambdas</h3>
+<p>A lambda <code>[captures](params){ body; }</code> is a small unnamed function. <code>[=]</code> and <code>[name]</code> copy variables, <code>[&amp;]</code> refers to them. Pass lambdas to <code>sort</code>, <code>count_if</code>, <code>transform</code> and friends, or store one in <code>function&lt;int(int)&gt;</code>, which also allows recursion.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+#include &lt;functional&gt;
+using namespace std;
+
+struct P { string name; int score; };
+int main() {
+    vector&lt;int&gt; v = {4, 8, 1, 9, 3};
+    sort(v.begin(), v.end(), [](int a, int b) { return a &gt; b; });     // descending
+    for (int x : v) cout &lt;&lt; x &lt;&lt; " ";
+    cout &lt;&lt; endl;
+    cout &lt;&lt; accumulate(v.begin(), v.end(), 0) &lt;&lt; " "
+         &lt;&lt; *max_element(v.begin(), v.end()) &lt;&lt; " "
+         &lt;&lt; count_if(v.begin(), v.end(), [](int x) { return x % 2 == 1; }) &lt;&lt; endl;
+    int factor = 10;
+    transform(v.begin(), v.end(), v.begin(), [factor](int x) { return x * factor; });
+    cout &lt;&lt; v[0] &lt;&lt; " " &lt;&lt; v[4] &lt;&lt; endl;
+    function&lt;int(int)&gt; fact = [&amp;](int n) { return n &lt;= 1 ? 1 : n * fact(n - 1); };
+    cout &lt;&lt; fact(5) &lt;&lt; endl;
+    vector&lt;P&gt; ps = {{"a", 3}, {"b", 9}, {"c", 5}};
+    sort(ps.begin(), ps.end(), [](const P&amp; l, const P&amp; r) { return l.score &gt; r.score; });
+    cout &lt;&lt; ps[0].name &lt;&lt; ps[1].name &lt;&lt; ps[2].name &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>9 8 4 3 1 
+25 9 3
+90 10
+120
+bca
+</code></pre>
+<h3 id="t-smart">15. Smart pointers</h3>
+<p>Avoid raw <code>new</code>/<code>delete</code> when you can. <code>unique_ptr</code> has exactly one owner; <code>shared_ptr</code> counts owners and frees the object when the last one goes away. Create them with <code>make_unique</code> and <code>make_shared</code>.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+using namespace std;
+
+struct Node {
+    int v;
+    Node(int v) : v(v) { cout &lt;&lt; "make " &lt;&lt; v &lt;&lt; endl; }
+    ~Node() { cout &lt;&lt; "free " &lt;&lt; v &lt;&lt; endl; }
+};
+int main() {
+    unique_ptr&lt;Node&gt; a = make_unique&lt;Node&gt;(1);        // one owner, freed automatically
+    shared_ptr&lt;Node&gt; b = make_shared&lt;Node&gt;(2);
+    {
+        shared_ptr&lt;Node&gt; c = b;                       // shared ownership
+        cout &lt;&lt; "count " &lt;&lt; b.use_count() &lt;&lt; endl;
+    }
+    cout &lt;&lt; "count " &lt;&lt; b.use_count() &lt;&lt; endl;
+    cout &lt;&lt; a-&gt;v + b-&gt;v &lt;&lt; endl;
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>make 1
+make 2
+count 2
+count 1
+3
+free 2
+free 1
+</code></pre>
+<h3 id="t-exc">16. Exceptions</h3>
+<p><code>throw</code> signals an error and <code>catch</code> handles it. Catch by <code>const&amp;</code>, put specific types before general ones, and derive your own errors from <code>exception</code> or <code>runtime_error</code>. <code>catch (...)</code> catches anything, and a bare <code>throw;</code> rethrows. An uncaught exception ends the program with an error message.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+using namespace std;
+
+class BadAge : public runtime_error {
+public:
+    BadAge(string m) : runtime_error(m) {}
+};
+int checkAge(int a) {
+    if (a &lt; 0) throw BadAge("negative age");
+    if (a &gt; 150) throw out_of_range("too old");
+    return a;
+}
+int main() {
+    int tests[] = {20, -1, 200};
+    for (int t : tests) {
+        try {
+            cout &lt;&lt; checkAge(t) &lt;&lt; endl;
+        } catch (const BadAge&amp; e) {
+            cout &lt;&lt; "BadAge: " &lt;&lt; e.what() &lt;&lt; endl;
+        } catch (const exception&amp; e) {
+            cout &lt;&lt; "error: " &lt;&lt; e.what() &lt;&lt; endl;
+        }
+    }
+    return 0;
+}</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>20
+BadAge: negative age
+error: too old
+</code></pre>
+<h3 id="t-loopin">17. Reading until the input ends</h3>
+<p><code>while (cin &gt;&gt; x)</code> keeps reading until there is no more input. In the console, click <b>End input</b> (or press <kbd>Ctrl</kbd>+<kbd>D</kbd>) to tell the program the input is over.</p>
+<pre class="ex"><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    int x, sum = 0;
+    while (cin &gt;&gt; x) sum += x;          // stops when input ends (click End input)
+    cout &lt;&lt; "sum = " &lt;&lt; sum &lt;&lt; endl;
+    string line;
+    return 0;
+}</code></pre>
+<p class="lbl">Input typed in the console:</p>
+<pre class="out"><code>3 4 5
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>sum = 12
+</code></pre>
+
+<h2 id="library">Library reference: available</h2>
+<h3>Standard library</h3>
 <table>
 <tr><th>Header</th><th>Available</th></tr>
-<tr><td>iostream, iomanip, sstream</td><td><code>cout cin cerr endl</code>, <code>getline</code>, <code>setw setprecision setfill fixed scientific left right boolalpha hex dec</code>, <code>stringstream</code>, <code>istringstream</code>, <code>ostringstream</code>.</td></tr>
-<tr><td>string</td><td><code>length size empty substr find rfind find_first_of append push_back pop_back insert erase replace compare at front back c_str clear</code>, <code>+</code> <code>+=</code> comparisons, <code>stoi stod stol to_string</code>, <code>string::npos</code>. C-style <code>char</code> arrays behave like strings (<code>strlen strcpy strcat strcmp</code>).</td></tr>
-<tr><td>vector, list, deque, array</td><td><code>push_back emplace_back pop_back push_front pop_front front back at size empty clear resize insert erase begin end assign swap</code>, indexing, iterators. list and deque are array-backed.</td></tr>
-<tr><td>map, set, unordered_map, unordered_set</td><td><code>[] at insert emplace find count contains erase begin end lower_bound upper_bound size clear</code>. Always sorted, so iteration order of <code>unordered_*</code> differs from real C++.</td></tr>
-<tr><td>stack, queue, priority_queue, pair</td><td>Standard operations; <code>greater&lt;T&gt;</code> for min-heaps; <code>make_pair</code>.</td></tr>
-<tr><td>memory</td><td><code>unique_ptr shared_ptr make_unique make_shared get reset release use_count</code>, <code>std::move</code>.</td></tr>
-<tr><td>algorithm, numeric</td><td><code>sort reverse find find_if count count_if accumulate min_element max_element fill iota binary_search lower_bound upper_bound unique remove remove_if for_each transform any_of all_of none_of copy next_permutation min max swap gcd lcm distance</code>.</td></tr>
-<tr><td>cmath, cstdlib, cctype, cstdio</td><td><code>sqrt pow sin cos tan log exp floor ceil round fabs abs fmod hypot</code>, <code>rand srand exit abs atoi atof</code>, <code>isalpha isdigit isalnum isspace toupper tolower</code>, <code>printf puts putchar</code>, constants <code>M_PI INT_MAX INT_MIN LLONG_MAX DBL_MAX RAND_MAX</code>, <code>numeric_limits&lt;T&gt;::max()</code>.</td></tr>
-<tr><td>exceptions</td><td><code>exception runtime_error logic_error invalid_argument out_of_range length_error domain_error range_error overflow_error underflow_error bad_alloc</code>, and your own classes derived from them. Uncaught exceptions print the <code>terminate called...</code> message.</td></tr>
+<tr><td><code>iostream</code></td><td>cout cin cerr clog endl flush, <code>cin.get</code> <code>cin.peek</code> <code>cin.ignore</code> <code>cin.eof</code> <code>cin.fail</code> <code>cin.good</code>, <code>cout.put</code> <code>cout.width</code> <code>cout.precision</code>, getline, <code>ios::sync_with_stdio</code>, <code>cin.tie</code>, <code>operator&gt;&gt;</code>/<code>&lt;&lt;</code> overloads</td></tr>
+<tr><td><code>iomanip</code>, manipulators</td><td>setw setprecision setfill fixed scientific left right boolalpha hex dec (<code>showpoint</code>, <code>noskipws</code> and <code>ws</code> work with <code>cout</code> only in some forms; <code>cin &gt;&gt; ws</code> does not)</td></tr>
+<tr><td><code>sstream</code></td><td>stringstream, istringstream, ostringstream with <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>str()</code></td></tr>
+<tr><td><code>string</code></td><td>length size empty substr find rfind find_first_of find_last_of find_first_not_of find_last_not_of append push_back pop_back insert erase replace compare at front back c_str clear starts_with ends_with, <code>string(n, c)</code>, <code>+ += == != &lt; &gt;</code>, <code>[]</code> (read and write), <code>string::npos</code>, stoi stol stoll stod stof to_string, getline</td></tr>
+<tr><td><code>vector</code></td><td>push_back emplace_back pop_back front back at size empty clear resize reserve capacity shrink_to_fit insert (position or range) erase (one or range) assign swap data begin end, <code>[]</code>, <code>==</code> <code>&lt;</code>, nested vectors, <code>vector&lt;bool&gt;</code></td></tr>
+<tr><td><code>list</code>, <code>deque</code>, <code>array</code></td><td>push_back push_front pop_back pop_front front back size empty clear insert erase begin end, list: sort reverse remove unique; array: fill at size, <code>[]</code>. (They are backed by arrays, so inserting in the middle is slower than in real C++.)</td></tr>
+<tr><td><code>map</code>, <code>set</code>, <code>multimap</code>, <code>multiset</code>, <code>unordered_*</code></td><td>[] at insert emplace insert_or_assign find count contains erase begin end lower_bound upper_bound size empty clear, <code>map&lt;K,V,greater&lt;K&gt;&gt;</code>, structured bindings, keys of your own class with <code>operator&lt;</code></td></tr>
+<tr><td><code>stack</code>, <code>queue</code>, <code>priority_queue</code></td><td>push pop top front back size empty, <code>greater&lt;T&gt;</code>, your own comparator struct</td></tr>
+<tr><td><code>utility</code></td><td>pair, make_pair, first, second, <code>swap</code>, <code>move</code>, <code>forward</code></td></tr>
+<tr><td><code>algorithm</code>, <code>numeric</code></td><td>sort stable_sort (with or without a comparator, objects use <code>operator&lt;</code>) reverse find find_if count count_if accumulate min_element max_element min max (also <code>max({a,b,c})</code>) fill iota binary_search lower_bound upper_bound unique remove remove_if for_each transform any_of all_of none_of copy next_permutation prev_permutation swap gcd lcm __gcd distance next advance</td></tr>
+<tr><td><code>cmath</code></td><td>sqrt cbrt pow exp log log2 log10 sin cos tan asin acos atan atan2 sinh cosh tanh floor ceil round trunc fabs abs fmod fmin fmax hypot isnan isinf isfinite, <code>M_PI</code></td></tr>
+<tr><td><code>climits</code>, <code>limits</code></td><td>INT_MAX INT_MIN LLONG_MAX, <code>numeric_limits&lt;T&gt;::max()</code> / <code>min()</code> / <code>infinity()</code></td></tr>
+<tr><td><code>cctype</code></td><td>isalpha isdigit isalnum isspace isupper islower ispunct isxdigit isprint isgraph iscntrl toupper tolower</td></tr>
+<tr><td><code>cstring</code></td><td>strlen strcmp strncmp strcpy strcat (on <code>char</code> arrays)</td></tr>
+<tr><td><code>cstdio</code>, <code>cstdlib</code>, <code>ctime</code></td><td>printf puts putchar getchar, atoi atol atoll atof rand srand (same sequence as glibc) exit abort assert time clock</td></tr>
+<tr><td><code>memory</code></td><td>unique_ptr shared_ptr weak_ptr (compiles; see Limits) make_unique make_shared get reset release use_count, <code>-&gt;</code> and <code>*</code></td></tr>
+<tr><td><code>functional</code></td><td>function&lt;R(Args)&gt; (also recursive lambdas), greater, less, lambdas with <code>[=]</code> <code>[&amp;]</code> <code>[x]</code> and <code>mutable</code></td></tr>
+<tr><td><code>stdexcept</code></td><td>exception runtime_error logic_error invalid_argument out_of_range length_error domain_error range_error overflow_error underflow_error bad_alloc bad_cast, <code>what()</code>, your own derived classes, <code>catch (...)</code>, rethrow</td></tr>
 </table>
 
-<h2>Known gaps</h2>
+<h3>Language features that work</h3>
+<table>
+<tr><th>Feature</th><th>Works</th></tr>
+<tr><td>Classes and structs</td><td>fields, methods, <code>this</code>, static members, const methods, default member initializers, nested types, friend functions and classes, unions, out-of-class definitions</td></tr>
+<tr><td>Constructors</td><td>initializer lists, delegating, copy and move constructors, <code>= default</code>, <code>= delete</code>, <code>explicit</code>, copy assignment</td></tr>
+<tr><td>Destructors</td><td>scope exit, <code>delete</code>, exception unwinding, globals at exit</td></tr>
+<tr><td>Inheritance</td><td>single, multiple and virtual inheritance, <code>virtual</code>, <code>override</code>, pure virtual, virtual destructors, <code>protected</code>, <code>Base::f()</code>, <code>dynamic_cast</code>, <code>static_cast</code></td></tr>
+<tr><td>Operators</td><td><code>+ - * / % == != &lt; &gt; &lt;= &gt;= += -= ++ -- () ! &lt;&lt; &gt;&gt; *</code> and <code>=</code> as members or free functions</td></tr>
+<tr><td>Templates</td><td>function and class templates, deduction, default type parameters, templates holding objects</td></tr>
+<tr><td>Other</td><td>references, pointers, <code>new</code>/<code>delete</code>/<code>delete[]</code>, <code>auto</code>, <code>nullptr</code>, structured bindings, <code>enum</code> / <code>enum class</code>, namespaces, <code>typedef</code> / <code>using</code>, <code>const</code> / <code>constexpr</code> functions, <code>static_assert</code>, <code>#define</code> macros, <code>if (init; cond)</code>, range-for over <code>{1,2,3}</code>, <code>switch</code>, ternary, comma operator</td></tr>
+</table>
+
+<h2 id="unsupported">Not supported</h2>
+<h3>Library parts that are missing</h3>
+<p>Using these gives a compile error such as <code>'name' was not declared in this scope</code>.</p>
+<table>
+<tr><th>Area</th><th>Not available</th><th>Instead</th></tr>
+<tr><td><code>algorithm</code> / <code>numeric</code></td><td>minmax clamp rotate is_sorted equal mismatch merge partial_sum inner_product adjacent_difference random_shuffle shuffle nth_element partition set_union set_intersection set_difference</td><td>Write a loop, or use sort, accumulate and a lambda.</td></tr>
+<tr><td><code>string</code></td><td>rbegin rend and <b>iterators</b>: <code>s.begin()</code>/<code>s.end()</code> do not exist, so <code>sort(s.begin(), s.end())</code> and <code>reverse(s.begin(), s.end())</code> on a <code>string</code> fail; <code>string_view</code></td><td>Use an index loop, <code>swap(s[i], s[j])</code>, or copy into a <code>vector&lt;char&gt;</code>.</td></tr>
+<tr><td><code>vector</code>, <code>map</code></td><td><code>rbegin</code>/<code>rend</code>, <code>vector::emplace</code>, <code>map::try_emplace</code>, <code>forward_list</code>, <code>bitset</code></td><td>Use <code>insert</code>, <code>emplace_back</code>, <code>insert_or_assign</code>, or index backwards.</td></tr>
+<tr><td><code>tuple</code>, <code>optional</code>, <code>variant</code>, <code>tie</code>, <code>any</code></td><td>all missing</td><td>Use <code>pair</code> or a small struct.</td></tr>
+<tr><td><code>cstring</code></td><td>memset memcpy memmove strstr strchr strncpy</td><td>Use a loop or <code>fill</code>.</td></tr>
+<tr><td><code>cstdio</code></td><td>sprintf snprintf scanf sscanf fopen/FILE functions</td><td>Use <code>to_string</code>, <code>ostringstream</code> and <code>cin</code>.</td></tr>
+<tr><td>Files, threads, time, random</td><td><code>fstream</code>, <code>thread</code>, <code>mutex</code>, <code>chrono</code>, <code>&lt;random&gt;</code> (<code>mt19937</code>, distributions)</td><td>Use <code>rand()</code> and <code>srand()</code>; <code>clock()</code> and <code>time()</code> for timing.</td></tr>
+<tr><td><code>functional</code></td><td><code>bind</code>, <code>placeholders</code>, generic lambdas (<code>[](auto x)</code>) except as arguments to standard algorithms</td><td>Use a lambda with real types.</td></tr>
+<tr><td>GCC extensions</td><td><code>__builtin_popcount</code> and other <code>__builtin_*</code>, <code>typeid</code></td><td>Count bits with a loop.</td></tr>
+</table>
+
+<h3>Language features that fail</h3>
+<table>
+<tr><th>Language feature</th><th>What happens</th></tr>
+<tr><td><code>goto</code> and labels</td><td>Syntax error at the label. Rewrite with loops, <code>break</code>/<code>continue</code> or a function.</td></tr>
+<tr><td>Non-type template parameters</td><td><code>template&lt;int N&gt;</code> compiles, but using <code>N</code> inside fails ("N was not declared"). Pass the number as a constructor or function argument.</td></tr>
+<tr><td>Template specialization, variadic templates, alias templates, member templates</td><td><code>template&lt;&gt;</code>, <code>typename...</code>, <code>template&lt;typename T&gt; using V = ...</code> and a template method inside a class are not supported.</td></tr>
+<tr><td>Conversion operators</td><td><code>operator int()</code>, <code>operator bool()</code>, <code>operator double()</code> fail to compile. Write a named method such as <code>toInt()</code>.</td></tr>
+<tr><td><code>operator[]</code> returning a reference to a member chosen with <code>?:</code></td><td><code>return i == 0 ? x : y;</code> returns a copy, so <code>obj[1] = 5</code> does not change the object. Returning an element of an array or vector member works.</td></tr>
+<tr><td><code>initializer_list&lt;T&gt;</code> constructors</td><td><code>S s = {1, 2, 3};</code> for a class taking <code>initializer_list</code> is not supported.</td></tr>
+<tr><td>Iterating your own class with <code>begin()</code>/<code>end()</code></td><td>Range-for over your own class ("needs a container") is not supported. Loop over its vector member instead.</td></tr>
+<tr><td><code>constexpr</code> variables as array sizes</td><td><code>constexpr int N = 5; int a[N];</code> fails. Use <code>const int N = 5;</code> instead.</td></tr>
+<tr><td>Bit-fields, <code>typeid</code>, <code>goto</code>, <code>asm</code></td><td>Not supported.</td></tr>
+</table>
+
+<h2 id="limits">Limits and differences from real C++</h2>
 <ul>
-<li><b>Not supported:</b> files (<code>fstream</code>), threads, <code>chrono</code>, <code>&lt;random&gt;</code> (use <code>rand()</code>), <code>tuple</code>, <code>optional</code>, <code>variant</code>, <code>weak_ptr</code>, <code>multimap</code>/<code>multiset</code> duplicates, <code>sprintf</code>/<code>snprintf</code>, member templates, template specialization, variadic templates, <code>goto</code>, bit-fields, <code>constexpr if</code>, generic lambdas outside algorithm calls, access checks (<code>private</code> is not enforced).</li>
-<li><b>Integers:</b> <code>long long</code> is stored as a JavaScript number, so values above 2<sup>53</sup> lose precision. <code>int</code> overflow wraps like real C++.</li>
-<li><b>Pointers:</b> pointer arithmetic works on arrays of numbers, strings and similar values, but not on arrays of objects. Pointer values print as fake addresses.</li>
-<li><b>Destructors of temporaries</b> and of objects stored inside containers are not run.</li>
-<li><b>Recursion depth</b> is limited by the browser (about 5,000 to 10,000 calls).</li>
-<li>Opening the page from a file (double-click) disables the background worker: 20 second limit and no Stop button. Serve the folder with <code>python3 -m http.server</code> instead.</li>
+<li><b>long long precision:</b> <code>long</code>, <code>long long</code> and <code>unsigned long long</code> are stored as JavaScript numbers. They are exact up to 2<sup>53</sup> (about 9 &times; 10<sup>15</sup>) and do not wrap around at 2<sup>63</sup> as real C++ does. Factorials above 18! and big hash computations give wrong results. <code>int</code> and <code>unsigned</code> wrap correctly.</li>
+<li><b>Containers:</b> <code>unordered_map</code> and <code>unordered_set</code> iterate in sorted order. <code>multimap</code> and <code>multiset</code> duplicate handling is limited.</li>
+<li><b>Destructors:</b> not run for temporaries or for objects stored inside containers (an object in a <code>vector</code> is never "destroyed").</li>
+<li><b>Pointers:</b> pointers to objects are the object itself. Pointer arithmetic works on arrays of numbers and strings but not on arrays of objects. Printed addresses are fake.</li>
+<li><b>Access control:</b> <code>private</code> and <code>protected</code> are not checked.</li>
+<li><b>weak_ptr:</b> compiles but does not behave like real <code>weak_ptr</code>; do not rely on it.</li>
+<li><b>Recursion depth:</b> about 5,000 to 10,000 nested calls before a stack overflow error.</li>
+<li><b>Output:</b> at most 400 KB per run. Uncaught exceptions and failed <code>assert</code> end the program with an error and a non-zero exit code.</li>
+<li><b>Opening the page from a file</b> (double-click) disables the background worker: programs have a 20 second limit and no Stop button. Serve the folder with <code>python3 -m http.server</code>.</li>
+<li><b>Input:</b> after each line you send, the program restarts and earlier answers are replayed, so avoid programs whose output depends on time or on <code>rand()</code> without <code>srand</code>.</li>
 </ul>
 
-<h2>Files</h2>
+<h2 id="errors">Errors</h2>
+<p>Compile errors appear in the console as <code>main.cpp:LINE: error: message</code> and the offending line number is highlighted in the message. Common ones:</p>
+<table>
+<tr><th>Message</th><th>Usually means</th></tr>
+<tr><td><code>'x' was not declared in this scope</code></td><td>Misspelled name, missing <code>#include</code>, or a function or feature this compiler does not have (see the tables above).</td></tr>
+<tr><td><code>expected ';' before ...</code></td><td>A missing <code>;</code>, or syntax the compiler does not support (<code>goto</code> labels, <code>template&lt;&gt;</code> specializations, bit-fields).</td></tr>
+<tr><td><code>no matching function for call to 'f(int, int)'</code></td><td>Wrong argument types or count for a function or constructor.</td></tr>
+<tr><td><code>'std::string' has no member named 'end'</code></td><td>A method that this compiler does not provide (see "Not available").</td></tr>
+</table>
+
+<h2 id="files">Files</h2>
 <table>
 <tr><th>File</th><th>Job</th></tr>
-<tr><td>index.html</td><td>Compiler page. Loads <code>style.css</code>, then <code>cc.js</code> and <code>app.js</code> at the end of the body.</td></tr>
-<tr><td>documentation.html, style.css</td><td>This page and shared styles.</td></tr>
-<tr><td>app.js</td><td>Editor, colors, console, input, downloads.</td></tr>
-<tr><td>worker.js</td><td>Runs the program in the background (loads <code>cc.js</code>).</td></tr>
-<tr><td>cc.js</td><td>The compiler and runtime, built from <code>src/*.js</code> by <code>sh build.sh</code>.</td></tr>
+<tr><td><a href="index.html">index.html</a></td><td>The compiler page.</td></tr>
+<tr><td><a href="documentation.html">documentation.html</a></td><td>This page.</td></tr>
+<tr><td><a href="style.css">style.css</a></td><td>Styles for both pages.</td></tr>
+<tr><td><a href="app.js">app.js</a></td><td>Editor, syntax colors, console, input prompt, Stop button, downloads, autosave of your code for the current tab.</td></tr>
+<tr><td><a href="worker.js">worker.js</a></td><td>Runs the program in the background (<code>importScripts('cc.js')</code>).</td></tr>
+<tr><td><a href="cc.js">cc.js</a></td><td>The whole compiler and runtime in one file. It is built from the <code>src/</code> files by <code>sh build.sh</code>; the browser only loads <code>cc.js</code>.</td></tr>
 </table>
+<p>The <code>src/</code> pieces are joined in this order: 1-lex, 2-parse, 3a-types, 3b-gen, 3c-stmt, 3d-expr, 3e-ops, 3f-calls, 3g-lib, 3h-std, 3i-emit, 4-rt (runtime: output, <code>printf</code>, containers, exceptions) and 5-api (<code>CC.compile</code> and <code>CC.run</code>, the two functions the page calls). You only need <code>src/</code> and <code>build.sh</code> if you change the compiler.</p>
+<pre><code>const prog = CC.compile(sourceText);                 // throws {line, message} on a compile error
+const r = CC.run(prog, {stdin: "5\n", eof: true});   // r.chunks = [{stream, text}], r.code, r.error
+console.log(r.chunks.map(c =&gt; c.text).join(""));</code></pre>
+
 </main>
+<footer class="bottom"><span><a href="index.html">Compiler</a> · <a href="style.css">style.css</a> · <a href="cc.js">cc.js</a> · <a href="app.js">app.js</a></span></footer>
 </body></html>
