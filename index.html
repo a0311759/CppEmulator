@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C++ Online Compiler</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body class="app">
+<header class="top">
+  <h1>C++ Online Compiler</h1>
+  <nav><a href="documentation.html">View documentation</a></nav>
+  <select id="ex" aria-label="Example programs"></select>
+  <label class="btn" for="open">Open .cpp</label><input type="file" id="open" accept=".cpp,.cc,.cxx,.hpp,.h,.c,.txt,text/plain" hidden>
+  <button id="dl-c" title="Download the editor contents as main.cpp">Download main.cpp</button>
+  <button id="dl-out" title="Download the console text as output.txt">Download output</button>
+  <button class="run" id="run">Run ▶ (Ctrl+Enter)</button>
+</header>
+<main>
+  <section class="pane"><div class="bar">main.cpp</div>
+    <div class="editor"><pre id="hl" aria-hidden="true"><code id="hlc"></code></pre>
+    <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="C++ source code"></textarea></div></section>
+  <section class="pane"><div class="bar"><span>Console</span><span id="hint" class="sp"></span>
+    <button id="stop" class="small" style="display:none">Stop ■</button>
+    <button id="send" class="small" style="display:none">Send ↵</button>
+    <button id="eof" class="small" style="display:none">End input (Ctrl+D)</button></div>
+    <pre id="out" aria-live="polite"></pre></section>
+</main>
+<script src="cc.js"></script>
+<script src="app.js"></script>
+</body></html>
